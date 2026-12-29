@@ -1,3 +1,6 @@
 /target
 Cargo.lock
 
+# Generated
+assets/locales
+src/app/i18n/scopes.rs
