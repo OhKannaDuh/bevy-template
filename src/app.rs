@@ -3,7 +3,6 @@ use bevy::{
     app::{App, AppExit, PluginGroup},
     window::{Window, WindowPlugin},
 };
-use bevy_intl::I18nPlugin;
 use convert_case::Casing;
 
 use crate::app::config::{AppConfig, ConfigPlugin};
@@ -87,10 +86,6 @@ impl PluginGroup for Plugins {
         let builder = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ConfigPlugin(self.0))
             .add_group(DefaultPlugins.set(window_plugin))
-            .add(I18nPlugin::with_config(bevy_intl::I18nConfig {
-                messages_folder: "assets/locales".into(),
-                ..Default::default()
-            }))
             .add_group(states::StatePlugins);
 
         #[cfg(any(debug_assertions, feature = "debug"))]
