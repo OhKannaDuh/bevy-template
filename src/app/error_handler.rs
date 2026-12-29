@@ -5,6 +5,7 @@ use bevy::app::AppExit;
 pub enum AppError {
     Bevy(std::num::NonZeroU8),
     CouldNotCreateProjectDirs(std::io::Error),
+    CouldNotSaveDefaultConfig(std::io::Error),
 }
 
 impl fmt::Display for AppError {
@@ -13,6 +14,9 @@ impl fmt::Display for AppError {
             Self::Bevy(code) => write!(f, "Application exited with error code: {code}"),
             Self::CouldNotCreateProjectDirs(e) => {
                 write!(f, "Failed to create project directories: {e}")
+            }
+            Self::CouldNotSaveDefaultConfig(e) => {
+                write!(f, "Failed to save default configuration: {e}")
             }
         }
     }

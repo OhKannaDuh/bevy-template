@@ -1,11 +1,22 @@
 [package]
 name = "dawns_bevy_template"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 
 [dependencies]
-bevy = "0.20.1"
+bevy = { version = "0.20.1", features = ["serialize"] }
+convert_case = "0.12.0"
 dawns_states = { git = "https://github.com/OhKannaDuh/dawns-states.git", version = "0.4.0" }
 directories = "6.0.0"
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"
+
+
+[features]
+debug = ["bevy/dynamic_linking", "bevy/debug", "bevy/bevy_dev_tools"]
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

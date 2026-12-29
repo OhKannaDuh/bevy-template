@@ -95,11 +95,28 @@ impl AppConfig {
 
         toml::from_str::<AnyConfig>(&raw).map(Into::into).ok()
     }
+
+    pub fn save(&self, path: impl AsRef<Path>) -> std::io::Result<()> {
+        let toml_string = toml::to_string_pretty(self).expect("Failed to serialize config");
+        fs::write(path, toml_string)
+    }
+
+    pub fn save_in_project_dir(&self) -> std::io::Result<()> {
+        if let Some(proj_dirs) = Game::get_project_dirs() {
+            let config_path = proj_dirs.config_dir().join(Self::FILE_NAME);
+            self.save(config_path)
+        } else {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Project directory not found",
+            ))
+        }
+    }
 }
 
 pub struct ConfigPlugin(pub AppConfig);
 impl Plugin for ConfigPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.0.clone());
+        app.add_plugins(self.0.clone());
     }
 }

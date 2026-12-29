@@ -10,7 +10,6 @@ use bevy::{
         system::{Commands, Res},
     },
     scene::{CommandsSceneExt, SceneList, bsn, bsn_list},
-    state::app::AppExtStates,
     text::{FontSize, TextColor, TextFont},
     ui::{AlignItems, BackgroundColor, JustifyContent, Node, percent, widget::Text},
 };

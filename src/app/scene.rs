@@ -4,6 +4,7 @@ use bevy::{
     state::{state::States, state_scoped::DespawnOnExit},
 };
 
+#[allow(dead_code)]
 pub trait SceneEntitySpawner {
     fn name() -> &'static str {
         let full = std::any::type_name::<Self>();
@@ -22,6 +23,7 @@ pub trait SceneEntitySpawner {
     }
 }
 
+#[allow(dead_code)]
 pub trait StateSceneEntitySpawner {
     type State: States + Clone + Default + Unpin;
 

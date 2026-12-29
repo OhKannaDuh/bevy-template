@@ -1,17 +1,20 @@
 use bevy::{
     DefaultPlugins,
     app::{App, AppExit, PluginGroup},
+    window::{Window, WindowPlugin},
 };
+use convert_case::Casing;
 
 use crate::app::config::{AppConfig, ConfigPlugin};
 
 pub mod config;
+pub mod ext;
 pub mod scene;
 pub mod states;
 
 pub mod error_handler;
 
-#[cfg(debug_assertions)]
+#[cfg(any(debug_assertions, feature = "debug"))]
 mod prototyping;
 
 pub struct Game;
@@ -53,17 +56,39 @@ impl Game {
     pub fn run(config: AppConfig) -> AppExit {
         App::new().add_plugins(Plugins(config)).run()
     }
+
+    pub fn window_title() -> String {
+        Self::APP_NAME
+            .replace("-", " ")
+            .replace("_", " ")
+            .to_case(convert_case::Case::Title)
+    }
+
+    pub fn window() -> Window {
+        Window {
+            title: Self::window_title(),
+            name: Some(format!(
+                "{}.{}.{}",
+                Self::APP_QUALIFIER,
+                Self::APP_ORGANIZATION,
+                Self::APP_NAME,
+            )),
+            ..Default::default()
+        }
+    }
 }
 
 pub struct Plugins(AppConfig);
 impl PluginGroup for Plugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
+        let window_plugin = WindowPlugin::from(self.0.window.clone());
+
         let builder = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ConfigPlugin(self.0))
-            .add_group(DefaultPlugins)
+            .add_group(DefaultPlugins.set(window_plugin))
             .add_group(states::StatePlugins);
 
-        #[cfg(debug_assertions)]
+        #[cfg(any(debug_assertions, feature = "debug"))]
         let builder = builder.add(prototyping::PrototypingPlugin);
 
         builder
