@@ -32,7 +32,7 @@ impl From<Config> for bevy_intl::I18nPlugin {
     fn from(value: Config) -> Self {
         I18nPlugin::with_config(bevy_intl::I18nConfig {
             messages_folder: "assets/locales".into(),
-            default_lang: value.locale.unwrap_or("en".into()),
+            default_lang: value.locale.unwrap_or_else(|| "en".into()),
             fallback_lang: "en".into(),
             ..Default::default()
         })
