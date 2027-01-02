@@ -1,0 +1,5 @@
+[template]
+exclude = [
+    "build/i18n.rs",
+    "locales-src/**",
+]
