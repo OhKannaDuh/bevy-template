@@ -38,11 +38,7 @@ pub trait StateSceneEntitySpawner {
         Self::named_scene(format!("{} - {}", Self::name(), name), Self::state(), scene)
     }
 
-    fn named_scene<S: States + Clone + Default + Unpin>(
-        name: String,
-        state: S,
-        scene: impl Scene,
-    ) -> impl Scene {
+    fn named_scene<S: States + Clone + Default + Unpin>(name: String, state: S, scene: impl Scene) -> impl Scene {
         bsn! {
             Name::new(name)
             DespawnOnExit::<S>(state)

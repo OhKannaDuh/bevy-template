@@ -66,9 +66,7 @@ impl Plugin for AudioConfig {
 }
 
 fn sync_audio_to_config(config: ResMut<AppConfig>, audio: Res<AudioConfig>) {
-    config
-        .map_unchanged(|c| &mut c.audio)
-        .set_if_neq(audio.clone());
+    config.map_unchanged(|c| &mut c.audio).set_if_neq(audio.clone());
 }
 
 fn sync_config_to_audio(config: Res<AppConfig>, mut audio: ResMut<AudioConfig>) {

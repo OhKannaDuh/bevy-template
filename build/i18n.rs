@@ -63,10 +63,7 @@ pub fn build() {
         let lang = parts[0].to_string();
         let namespace = parts[1].to_string();
 
-        let mut prefix_parts: Vec<String> = parts[2..parts.len() - 1]
-            .iter()
-            .map(|s| (*s).to_string())
-            .collect();
+        let mut prefix_parts: Vec<String> = parts[2..parts.len() - 1].iter().map(|s| (*s).to_string()).collect();
 
         let stem = path
             .file_stem()
@@ -92,15 +89,14 @@ pub fn build() {
         let mut merged = Map::new();
 
         for (prefix, path) in files {
-            let raw = fs::read_to_string(path)
-                .unwrap_or_else(|e| panic!("Failed to read `{}`: {e}", path.display()));
+            let raw = fs::read_to_string(path).unwrap_or_else(|e| panic!("Failed to read `{}`: {e}", path.display()));
 
             let value: Value = match path.extension().and_then(|s| s.to_str()) {
-                Some("json") => serde_json::from_str(&raw)
-                    .unwrap_or_else(|e| panic!("Failed to parse `{}`: {e}", path.display())),
+                Some("json") => {
+                    serde_json::from_str(&raw).unwrap_or_else(|e| panic!("Failed to parse `{}`: {e}", path.display()))
+                }
 
-                _ => json5::from_str(&raw)
-                    .unwrap_or_else(|e| panic!("Failed to parse `{}`: {e}", path.display())),
+                _ => json5::from_str(&raw).unwrap_or_else(|e| panic!("Failed to parse `{}`: {e}", path.display())),
             };
 
             // Collect helper methods from the default language.
@@ -115,16 +111,13 @@ pub fn build() {
             flatten(prefix, value, &mut merged, path);
         }
 
-        let out_path = Path::new(OUT_DIR)
-            .join(lang)
-            .join(format!("{namespace}.json"));
+        let out_path = Path::new(OUT_DIR).join(lang).join(format!("{namespace}.json"));
 
         if let Some(parent) = out_path.parent() {
             fs::create_dir_all(parent).expect("create assets/locales/<lang>");
         }
 
-        let json = serde_json::to_string_pretty(&Value::Object(merged))
-            .expect("serialize merged locale JSON");
+        let json = serde_json::to_string_pretty(&Value::Object(merged)).expect("serialize merged locale JSON");
 
         fs::write(&out_path, format!("{json}\n"))
             .unwrap_or_else(|e| panic!("Failed to write `{}`: {e}", out_path.display()));
@@ -142,10 +135,7 @@ fn is_plural_key(key: &str) -> bool {
 }
 
 fn is_plural_object(map: &Map<String, Value>) -> bool {
-    !map.is_empty()
-        && map
-            .iter()
-            .all(|(key, value)| is_plural_key(key) && value.is_string())
+    !map.is_empty() && map.iter().all(|(key, value)| is_plural_key(key) && value.is_string())
 }
 
 fn is_gender_object(map: &Map<String, Value>) -> bool {
@@ -193,12 +183,7 @@ fn flatten(prefix: &str, value: Value, out: &mut Map<String, Value>, source: &Pa
 // Scope method collection
 // -----------------------------------------------------------------------------
 
-fn collect_scope_methods(
-    prefix: &str,
-    value: &Value,
-    methods: &mut Vec<(String, Value)>,
-    source: &Path,
-) {
+fn collect_scope_methods(prefix: &str, value: &Value, methods: &mut Vec<(String, Value)>, source: &Path) {
     match value {
         Value::Object(map) if !is_leaf_object(map) => {
             for (key, value) in map {
@@ -231,10 +216,7 @@ fn collect_scope_methods(
         }
 
         _ => {
-            panic!(
-                "Unsupported translation value at `{prefix}` in `{}`",
-                source.display()
-            );
+            panic!("Unsupported translation value at `{prefix}` in `{}`", source.display());
         }
     }
 }
@@ -252,10 +234,7 @@ fn collect_variables(value: &Value, variables: &mut BTreeSet<String>, source: &P
                 remaining = &remaining[start + 2..];
 
                 let Some(end) = remaining.find("}}") else {
-                    panic!(
-                        "Unclosed interpolation in `{prefix}` in `{}`",
-                        source.display()
-                    );
+                    panic!("Unclosed interpolation in `{prefix}` in `{}`", source.display());
                 };
 
                 let name = remaining[..end].trim();
@@ -313,8 +292,7 @@ fn is_valid_identifier(value: &str) -> bool {
         return false;
     };
 
-    (first == '_' || first.is_ascii_alphabetic())
-        && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
+    (first == '_' || first.is_ascii_alphabetic()) && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
 }
 
 fn is_rust_keyword(value: &str) -> bool {
@@ -545,12 +523,7 @@ fn write_scopes_file(scope_methods: &ScopeMethods) {
 
                 // The source path is only used for diagnostic messages.
                 // The translation key and value are already parsed.
-                write_translation_method(
-                    &mut out,
-                    &method_prefix,
-                    &value,
-                    Path::new("<generated scope>"),
-                );
+                write_translation_method(&mut out, &method_prefix, &value, Path::new("<generated scope>"));
             }
 
             out.push_str("}\n");

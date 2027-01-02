@@ -1,5 +1,3 @@
-use dawns_states::{StateTransition, TransitionableState, state};
-
 use bevy::{
     app::App,
     camera::Camera2d,
@@ -13,6 +11,7 @@ use bevy::{
     text::{FontSize, TextColor, TextFont},
     ui::{AlignItems, BackgroundColor, JustifyContent, Node, percent, widget::Text},
 };
+use dawns_states::{StateTransition, TransitionableState, state};
 
 use crate::app::scene::StateSceneEntitySpawner;
 

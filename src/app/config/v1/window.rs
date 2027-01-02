@@ -1,9 +1,6 @@
 use std::num::NonZero;
 
-use bevy::window::{
-    PresentMode, WindowLevel, WindowMode, WindowPlugin, WindowPosition, WindowResolution,
-    WindowTheme,
-};
+use bevy::window::{PresentMode, WindowLevel, WindowMode, WindowPlugin, WindowPosition, WindowResolution, WindowTheme};
 use serde::{Deserialize, Serialize};
 
 use crate::app::Game;

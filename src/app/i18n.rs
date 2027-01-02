@@ -40,11 +40,7 @@ impl<P: I18nPrefix> ScopedI18nParam<'_, P> {
         self.i18n.translation(P::NAMESPACE).try_t(&self.key(key))
     }
 
-    pub(self) fn try_t_with_args(
-        &self,
-        key: &str,
-        args: &[(&str, &dyn ToString)],
-    ) -> Option<String> {
+    pub(self) fn try_t_with_args(&self, key: &str, args: &[(&str, &dyn ToString)]) -> Option<String> {
         self.i18n
             .translation(P::NAMESPACE)
             .try_t_with_args(&self.key(key), args)
@@ -55,34 +51,20 @@ impl<P: I18nPrefix> ScopedI18nParam<'_, P> {
     }
 
     pub(self) fn t_with_args(&self, key: &str, args: &[(&str, &dyn ToString)]) -> String {
-        self.i18n
-            .translation(P::NAMESPACE)
-            .t_with_args(&self.key(key), args)
+        self.i18n.translation(P::NAMESPACE).t_with_args(&self.key(key), args)
     }
 
     pub(self) fn t_with_plural(&self, key: &str, count: usize) -> String {
-        self.i18n
-            .translation(P::NAMESPACE)
-            .t_with_plural(&self.key(key), count)
+        self.i18n.translation(P::NAMESPACE).t_with_plural(&self.key(key), count)
     }
 
-    pub(self) fn t_with_plural_args(
-        &self,
-        key: &str,
-        count: usize,
-        args: &[(&str, &dyn ToString)],
-    ) -> String {
+    pub(self) fn t_with_plural_args(&self, key: &str, count: usize, args: &[(&str, &dyn ToString)]) -> String {
         self.i18n
             .translation(P::NAMESPACE)
             .t_with_plural_args(&self.key(key), count, args)
     }
 
-    pub(self) fn t_with_plural_decimal(
-        &self,
-        key: &str,
-        count: f64,
-        args: &[(&str, &dyn ToString)],
-    ) -> String {
+    pub(self) fn t_with_plural_decimal(&self, key: &str, count: f64, args: &[(&str, &dyn ToString)]) -> String {
         self.i18n
             .translation(P::NAMESPACE)
             .t_with_plural_decimal(&self.key(key), count, args)
@@ -94,12 +76,7 @@ impl<P: I18nPrefix> ScopedI18nParam<'_, P> {
             .t_with_gender(&self.key(key), gender)
     }
 
-    pub(self) fn t_with_gender_and_args(
-        &self,
-        key: &str,
-        gender: &str,
-        args: &[(&str, &dyn ToString)],
-    ) -> String {
+    pub(self) fn t_with_gender_and_args(&self, key: &str, gender: &str, args: &[(&str, &dyn ToString)]) -> String {
         self.i18n
             .translation(P::NAMESPACE)
             .t_with_gender_and_args(&self.key(key), gender, args)
