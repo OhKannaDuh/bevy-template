@@ -53,22 +53,33 @@ impl From<AnyConfig> for AppConfig {
 impl AppConfig {
     pub const FILE_NAME: &'static str = "config.toml";
 
+    #[cfg(all(target_arch = "wasm32", has_bundled_config))]
+    const BUNDLED_TOML: Option<&'static str> = Some(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/config.toml"
+    )));
+
+    #[cfg(all(target_arch = "wasm32", not(has_bundled_config)))]
+    const BUNDLED_TOML: Option<&'static str> = None;
+
+    fn from_toml_str(raw: &str) -> Option<Self> {
+        toml::from_str::<AnyConfig>(raw).map(Into::into).ok()
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     fn candidate_paths() -> Vec<std::path::PathBuf> {
         let mut paths = Vec::new();
 
-        // Check the directory of the executable
         if let Ok(exe) = env::current_exe() {
             if let Some(dir) = exe.parent() {
                 paths.push(dir.join(Self::FILE_NAME));
             }
         }
 
-        // Check the current working directory
         if let Ok(current_dir) = env::current_dir() {
             paths.push(current_dir.join(Self::FILE_NAME));
         }
 
-        // Check the project directory (platform-specific)
         if let Some(proj_dirs) = Game::get_project_dirs() {
             paths.push(proj_dirs.config_dir().join(Self::FILE_NAME));
         }
@@ -77,23 +88,27 @@ impl AppConfig {
     }
 
     pub fn autoload() -> Option<Self> {
-        let paths = Self::candidate_paths();
-
-        for path in paths {
-            if let Some(config) = Self::load(&path) {
-                return Some(config);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            for path in Self::candidate_paths() {
+                if let Some(config) = Self::load(&path) {
+                    return Some(config);
+                }
             }
+            None
         }
 
-        None
+        #[cfg(target_arch = "wasm32")]
+        {
+            Self::BUNDLED_TOML
+                .and_then(Self::from_toml_str)
+                .or_else(|| Some(Self::default()))
+        }
     }
 
     pub fn load(path: impl AsRef<Path>) -> Option<Self> {
-        let Ok(raw) = fs::read_to_string(path) else {
-            return None;
-        };
-
-        toml::from_str::<AnyConfig>(&raw).map(Into::into).ok()
+        let raw = fs::read_to_string(path).ok()?;
+        Self::from_toml_str(&raw)
     }
 
     pub fn save(&self, path: impl AsRef<Path>) -> std::io::Result<()> {
@@ -102,15 +117,18 @@ impl AppConfig {
     }
 
     pub fn save_in_project_dir(&self) -> std::io::Result<()> {
-        if let Some(proj_dirs) = Game::get_project_dirs() {
-            let config_path = proj_dirs.config_dir().join(Self::FILE_NAME);
-            self.save(config_path)
-        } else {
-            Err(std::io::Error::new(
-                std::io::ErrorKind::NotFound,
-                "Project directory not found",
-            ))
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if let Some(proj_dirs) = Game::get_project_dirs() {
+                let config_path = proj_dirs.config_dir().join(Self::FILE_NAME);
+                return self.save(config_path);
+            }
         }
+
+        Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "Project directory not found",
+        ))
     }
 }
 

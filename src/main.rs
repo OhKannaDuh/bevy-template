@@ -21,10 +21,10 @@ fn main() -> AppExit {
         return AppExit::error();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     let config = AppConfig::autoload().unwrap_or_else(|| {
         let default_config = AppConfig::default();
 
+        #[cfg(not(target_arch = "wasm32"))]
         if SAVE_DEFAULT_CONFIG_WHEN_MISSING {
             eprintln!(
                 "No configuration file found. Using default configuration and saving it to the project directory."
@@ -38,9 +38,6 @@ fn main() -> AppExit {
 
         default_config
     });
-
-    #[cfg(target_arch = "wasm32")]
-    let config = AppConfig::default();
 
     let exit_code = Game::run(config);
 
