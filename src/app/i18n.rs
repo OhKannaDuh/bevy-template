@@ -3,10 +3,12 @@ use std::marker::PhantomData;
 use bevy::ecs::system::{Res, SystemParam};
 use bevy_intl::I18n;
 
+#[cfg(has_i18n_scopes)]
 mod macros;
+#[cfg(has_i18n_scopes)]
 pub mod scopes;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(has_i18n_scopes)]
 use macros::*;
 
 pub trait I18nPrefix: Send + Sync + 'static {

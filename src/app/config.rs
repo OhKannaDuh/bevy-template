@@ -1,4 +1,4 @@
-use std::{env, fs, path::Path};
+use std::{fs, path::Path};
 
 use bevy::app::{App, Plugin};
 use serde::Deserialize;
@@ -34,8 +34,6 @@ mod v1;
 
 pub use v1::Config as AppConfig;
 
-use crate::app::Game;
-
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum AnyConfig {
@@ -55,7 +53,7 @@ impl AppConfig {
 
     #[cfg(all(target_arch = "wasm32", has_bundled_config))]
     const BUNDLED_TOML: Option<&'static str> = Some(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
+        std::env!("CARGO_MANIFEST_DIR"),
         "/config-wasm32.toml"
     )));
 
@@ -68,15 +66,17 @@ impl AppConfig {
 
     #[cfg(not(target_arch = "wasm32"))]
     fn candidate_paths() -> Vec<std::path::PathBuf> {
+        use crate::app::Game;
+
         let mut paths = Vec::new();
 
-        if let Ok(exe) = env::current_exe() {
+        if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
                 paths.push(dir.join(Self::FILE_NAME));
             }
         }
 
-        if let Ok(current_dir) = env::current_dir() {
+        if let Ok(current_dir) = std::env::current_dir() {
             paths.push(current_dir.join(Self::FILE_NAME));
         }
 
@@ -119,6 +119,8 @@ impl AppConfig {
     pub fn save_in_project_dir(&self) -> std::io::Result<()> {
         #[cfg(not(target_arch = "wasm32"))]
         {
+            use crate::app::Game;
+
             if let Some(proj_dirs) = Game::get_project_dirs() {
                 let config_path = proj_dirs.config_dir().join(Self::FILE_NAME);
                 return self.save(config_path);

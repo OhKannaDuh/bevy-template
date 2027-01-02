@@ -469,6 +469,8 @@ fn to_pascal_case(prefix: &str) -> String {
 }
 
 fn write_scopes_file(scope_methods: &ScopeMethods) {
+    println!("cargo::rustc-check-cfg=cfg(has_i18n_scopes)");
+
     let mut entries: Vec<(String, String, String, Vec<(String, Value)>)> = Vec::new();
 
     for ((namespace, prefix), methods) in scope_methods {
@@ -481,6 +483,10 @@ fn write_scopes_file(scope_methods: &ScopeMethods) {
     }
 
     entries.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+
+    if entries.iter().any(|(_, _, _, methods)| !methods.is_empty()) {
+        println!("cargo::rustc-cfg=has_i18n_scopes");
+    }
 
     let scopes_path = Path::new(SCOPES_OUT);
 
