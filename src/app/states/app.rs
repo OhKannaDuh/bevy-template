@@ -1,5 +1,4 @@
 use bevy::{
-    app::App,
     camera::Camera2d,
     color::Color,
     ecs::{
@@ -28,6 +27,18 @@ state! {
     }
 
     fallback => Error
+
+    configure(|plugin, app| {
+        // Skip loading in template, just go straight to main menu for prototyping
+        app.on_enter_app_loading(AppState::advance);
+        // Skip main menu in template, just go straight to in-game for prototyping
+        app.on_enter_app_main_menu(|mut state: StateTransition<AppState>| {
+            state.set(AppState::InGame);
+        });
+
+        // Show error screen if an error occurs in the application
+        app.on_enter_app_error(AppStateErrorScreen::on_enter);
+    })
 }
 
 #[derive(Debug, Clone, Resource)]
@@ -76,19 +87,5 @@ impl AppStateErrorScreen {
                 ]
             })
         }
-    }
-}
-
-impl AppStatePluginExt for AppStatePlugin {
-    fn configure(&self, app: &mut App) {
-        // Skip loading in template, just go straight to main menu for prototyping
-        app.on_enter_app_loading(AppState::advance);
-        // Skip main menu in template, just go straight to in-game for prototyping
-        app.on_enter_app_main_menu(|mut state: StateTransition<AppState>| {
-            state.set(AppState::InGame);
-        });
-
-        // Show error screen if an error occurs in the application
-        app.on_enter_app_error(AppStateErrorScreen::on_enter);
     }
 }

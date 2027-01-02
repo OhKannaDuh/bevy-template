@@ -1,13 +1,13 @@
 [package]
 name = "dawns_bevy_template"
 build = "build/main.rs"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 
 [dependencies]
 bevy = { version = "0.20.1", features = ["serialize"] }
 bevy-intl = "0.5.2"
-dawns_states = { git = "https://github.com/OhKannaDuh/dawns-states.git", version = "0.4.0" }
+dawns_states = { git = "https://github.com/OhKannaDuh/dawns-states.git", version = "0.7.0" }
 paste = "1.0.15"
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"
