@@ -2,13 +2,17 @@
 set -eu
 
 WASM_TARGET="wasm32-unknown-unknown"
-TOTAL=7
+TOTAL=8
 STEP=0
 
 if ! rustup target list --installed | grep -qx "$WASM_TARGET"; then
     echo "Installing $WASM_TARGET..."
     rustup target add "$WASM_TARGET"
 fi
+
+STEP=$((STEP + 1))
+echo "==> ($STEP/$TOTAL) rustfmt (nightly check)"
+cargo +nightly fmt --check
 
 run_check() {
     label="$1"
