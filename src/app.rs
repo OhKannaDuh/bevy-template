@@ -3,9 +3,11 @@ use bevy::{
     app::{App, AppExit, PluginGroup},
     window::{Window, WindowPlugin},
 };
-use convert_case::Casing;
 
-use crate::app::config::{AppConfig, ConfigPlugin};
+use crate::app::{
+    config::{AppConfig, ConfigPlugin},
+    ext::StringExt,
+};
 
 pub mod config;
 pub mod error_handler;
@@ -23,11 +25,14 @@ impl Game {
     pub const APP_ORGANIZATION: &'static str = "ohkannaduh";
     pub const APP_NAME: &'static str = env!("CARGO_PKG_NAME");
 
+    #[cfg(not(target_arch = "wasm32"))]
     /// Get the project directories for the application.
     pub fn get_project_dirs() -> Option<directories::ProjectDirs> {
         directories::ProjectDirs::from(Self::APP_QUALIFIER, Self::APP_ORGANIZATION, Self::APP_NAME)
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    /// Create the project directories if they are missing.
     pub fn create_project_dirs_if_missing() -> Result<(), std::io::Error> {
         let Some(dirs) = Self::get_project_dirs() else {
             return Err(std::io::Error::new(
@@ -58,10 +63,7 @@ impl Game {
     }
 
     pub fn window_title() -> String {
-        Self::APP_NAME
-            .replace("-", " ")
-            .replace("_", " ")
-            .to_case(convert_case::Case::Title)
+        Self::APP_NAME.replace("-", " ").replace("_", " ").title()
     }
 
     pub fn window() -> Window {

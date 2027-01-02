@@ -14,12 +14,14 @@ mod app;
 pub const SAVE_DEFAULT_CONFIG_WHEN_MISSING: bool = false;
 
 fn main() -> AppExit {
+    #[cfg(not(target_arch = "wasm32"))]
     if let Err(e) = Game::create_project_dirs_if_missing() {
         ErrorHandler::handle_error(AppError::CouldNotCreateProjectDirs(e));
 
         return AppExit::error();
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     let config = AppConfig::autoload().unwrap_or_else(|| {
         let default_config = AppConfig::default();
 
@@ -36,6 +38,9 @@ fn main() -> AppExit {
 
         default_config
     });
+
+    #[cfg(target_arch = "wasm32")]
+    let config = AppConfig::default();
 
     let exit_code = Game::run(config);
 

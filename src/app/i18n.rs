@@ -6,11 +6,8 @@ use bevy_intl::I18n;
 mod macros;
 pub mod scopes;
 
-#[allow(unused_imports)]
-pub use macros::*;
-
-#[allow(unused_imports)]
-pub use scopes::*;
+#[cfg(target_arch = "wasm32")]
+use macros::*;
 
 pub trait I18nPrefix: Send + Sync + 'static {
     const NAMESPACE: &'static str = "ui";
