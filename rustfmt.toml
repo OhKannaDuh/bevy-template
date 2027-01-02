@@ -1,0 +1,19 @@
+edition = "2024"
+style_edition = "2024"
+
+max_width = 120
+tab_spaces = 4
+newline_style = "Unix"
+
+use_field_init_shorthand = true
+use_try_shorthand = true
+reorder_imports = true
+reorder_modules = true
+match_block_trailing_comma = false
+merge_derives = true
+remove_nested_parens = true
+
+# Nightly-only import grouping (requires `cargo +nightly fmt`)
+unstable_features = true
+group_imports = "StdExternalCrate"
+imports_granularity = "Crate"
