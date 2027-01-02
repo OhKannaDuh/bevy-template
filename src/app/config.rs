@@ -56,7 +56,7 @@ impl AppConfig {
     #[cfg(all(target_arch = "wasm32", has_bundled_config))]
     const BUNDLED_TOML: Option<&'static str> = Some(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/config.toml"
+        "/config-wasm32.toml"
     )));
 
     #[cfg(all(target_arch = "wasm32", not(has_bundled_config)))]
