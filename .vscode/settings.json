@@ -1,5 +1,8 @@
 {
     "rust-analyzer.cargo.target": null,
+    "rust-analyzer.cargo.features": [
+        "debug",
+    ],
     "rust-analyzer.rustfmt.overrideCommand": [
         "rustfmt",
         "+nightly",
